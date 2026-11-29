@@ -112,6 +112,7 @@ exclude = [
     "mayaLib/luna",    # External Luna plugin — git submodule, linted in its own repo
     "mayaLib/pyfrost", # Git submodule — linted in its own repo
     "*.md",            # Newer ruff formats code blocks in Markdown — docs are not linted
+    "mayaLib/ariseLib/io_modules_nodes",  # Arise custom nodes — follow Arise module conventions (class name = module name, maya.cmds)
 ]
 
 [tool.ruff.lint]

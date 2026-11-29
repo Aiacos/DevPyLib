@@ -1,0 +1,24 @@
+<html><body style="font-family:sans-serif">
+<h2>Hexapod_Leg</h2>
+<p>3 DOF robotic leg with IK/FK: <b>coxa</b> (yaw), <b>femur</b> (pitch), <b>tibia</b> (pitch).</p>
+<h3>Guides</h3>
+<ul>
+<li><b>coxa</b> &ndash; aim guide: aims at femur, side pin = scene up. Its frame is the leg frame.</li>
+<li><b>femur</b> &ndash; sphere, position only (coxa aim target). Keep it at coxa height.</li>
+<li><b>tibia</b> &ndash; knee servo, follows the coxa orientation.</li>
+<li><b>foot</b> &ndash; foot tip, flat on the ground, arrow along the leg.</li>
+</ul>
+<p>Move femur to point the leg. At build all guides are projected on the vertical plane through coxa and femur.</p>
+<h3>Ctrls</h3>
+<ul>
+<li><b>ik_tip</b> &ndash; IK foot (translate only, <i>twist</i> attr), aligned with the leg.</li>
+<li><b>fk_coxa / fk_femur / fk_tibia</b> &ndash; one per servo, only the servo axis is free.</li>
+<li><b>ik_fk_switch</b> &ndash; <i>ik_fk_switch</i> (0 = IK, 1 = FK) and read-only <i>coxa/femur/tibia_angle</i> (degrees from guide pose).</li>
+</ul>
+<h3>Connections</h3>
+<ul>
+<li><b>Root Input</b> &ndash; body / chassis.</li>
+<li><b>IK Tip Input</b> &ndash; space of the ik_tip ctrl. Unconnected = world.</li>
+<li><b>Tip Output</b> &ndash; foot tip joint.</li>
+</ul>
+</body></html>
