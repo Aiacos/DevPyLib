@@ -61,3 +61,21 @@ sys.modules["hou"] = MagicMock()
 
 # Mock Blender modules
 sys.modules["bpy"] = MagicMock()
+
+# Qt-dependent test modules: skip collection when no Qt binding is installed
+# (e.g. on CI runners). Inside Maya / local dev with PySide they still run.
+_QT_TEST_MODULES = [
+    "mayaLib/test/test_progress_callback.py",
+    "tests/test_error_dialog.py",
+    "tests/test_functionui_validators.py",
+]
+
+
+def _has_qt_binding():
+    """Return True if PySide6 or PySide2 can be imported."""
+    import importlib.util
+
+    return any(importlib.util.find_spec(name) for name in ("PySide6", "PySide2"))
+
+
+collect_ignore = [] if _has_qt_binding() else _QT_TEST_MODULES
