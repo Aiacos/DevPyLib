@@ -1,11 +1,24 @@
 # Pre-commit hooks for DevPyLib
-# Install: pip install pre-commit && pre-commit install
-# Manual run: pre-commit run --all-files
+#
+# Lint + formatting live HERE (auto-fix on every commit), not in CI.
+# CI only runs a minimal safety net (syntax errors / undefined names) and tests.
+#
+# Install once per clone:  pip install pre-commit && pre-commit install
+# Clean the whole repo:    pre-commit run --all-files
+#
+# Keep the ruff `rev` below in sync with RUFF_VERSION in .github/workflows/ci.yml.
 
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.11.6
+    rev: v0.14.13
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix, --unsafe-fixes]
       - id: ruff-format
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
