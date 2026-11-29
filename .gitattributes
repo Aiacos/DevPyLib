@@ -1,0 +1,19 @@
+# Normalize line endings for text by default, let git auto-detect.
+* text=auto
+
+# Houdini Digital Assets are binary containers — never apply EOL conversion,
+# otherwise core.autocrlf corrupts them (CRLF<->LF byte changes).
+*.hda   binary
+*.hdalc binary
+*.hdanc binary
+*.otl   binary
+*.otllc binary
+*.otlnc binary
+
+# Other common DCC binary formats
+*.mb    binary
+*.bgeo  binary
+*.bgeo.sc binary
+*.abc   binary
+*.exr   binary
+*.fbx   binary
