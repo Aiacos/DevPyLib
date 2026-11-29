@@ -115,7 +115,8 @@ class TestMayaLibLazyLoading:
         sys.modules.pop("mayaLib", None)
         sys.modules.pop("mayaLib.rigLib", None)
 
-        # Import mayaLib
+        # Import mayaLib (side effect only: registers it in sys.modules)
+        import mayaLib  # noqa: F401
 
         # Verify mayaLib is loaded
         assert "mayaLib" in sys.modules
@@ -266,12 +267,18 @@ class TestErrorHandling:
         sys.modules.pop("mayaLib.rigLib", None)
 
         # Import mayaLib
+        import mayaLib
 
-        # Attempting to import rigLib (which requires Maya) should not crash
-        # It should return None or handle the error gracefully
-        with patch("builtins.print") as mock_print:
-            # Should have printed a warning
-            assert mock_print.called
+        # Force the submodule import to fail: mayaLib.__getattr__ must not
+        # crash, it should print a warning and return None instead.
+        with (
+            patch.object(mayaLib, "import_module", side_effect=ImportError("no Maya")),
+            patch("builtins.print") as mock_print,
+        ):
+            result = mayaLib.rigLib
+
+        assert result is None
+        assert mock_print.called
 
     def test_attribute_error_for_invalid_attributes(self):
         """Test that invalid attributes raise AttributeError."""

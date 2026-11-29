@@ -6,6 +6,7 @@ compatibility with existing import patterns and usage scenarios.
 """
 
 import importlib
+import importlib.util
 import sys
 from unittest.mock import patch
 
@@ -355,6 +356,10 @@ class TestDeepNestedSubmodules:
         assert base_fluid is not None
         assert hasattr(base_fluid, "__name__")
 
+    @pytest.mark.skipif(
+        not any(importlib.util.find_spec(m) for m in ("PySide6", "PySide2")),
+        reason="base_ui requires a Qt binding (PySide6/PySide2)",
+    )
     def test_from_guilib_base_import_module(self, suppress_warnings):
         """Test importing specific module from guiLib.base."""
         # Clear cache
