@@ -17,3 +17,8 @@
 *.abc   binary
 *.exr   binary
 *.fbx   binary
+
+# Images
+*.png   binary
+*.gif   binary
+*.jpg   binary

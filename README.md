@@ -10,6 +10,127 @@
 
 It provides professional-grade tools for rigging, animation, simulations, shading, modeling, and pipeline management for VFX and animation studios.
 
+<p align="center">
+  <img src="docs/images/mayalib_menu.png" alt="MayaLib menu inside Maya: search any library function and run it from an auto-generated UI" width="820">
+</p>
+<p align="center"><em>The <strong>MayaLib</strong> menu in Maya: every function of the library is searchable and one click away.</em></p>
+
+---
+
+## 👀 See It in Action
+
+### 🔎 One menu for the whole library
+
+DevPyLib adds a **MayaLib** menu to Maya's menu bar. It discovers the library by introspection, groups functions by discipline (Modelling, Rigging, Animation, Vfx, Lookdev) and lets you **search by name**: type `joint` and every joint-related function shows up with its full module path.
+
+### 🖥️ UI generated from your Python code
+
+Click a function and DevPyLib builds its window for you. No Qt code to write: parameters, defaults and the docstring come straight from the function signature.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**You write this...**
+
+```python
+class Control:
+    def __init__(
+        self,
+        prefix="new",
+        scale=1.0,
+        translate_to="",
+        rotate_to="",
+        parent="",
+        shape="circle",
+        lock_channels=None,
+        do_offset=True,
+        do_modify=False,
+        do_dynamic_pivot=False,
+    ):
+        """Build rig controls with optional
+        offset/modify groups."""
+```
+
+</td>
+<td width="50%" valign="top">
+
+**...and get this**
+
+<img src="docs/images/function_ui.png" alt="Qt window auto-generated from the Control class signature" width="420">
+
+</td>
+</tr>
+</table>
+
+- Text and numbers become input fields, booleans become checkboxes
+- The `>` button fills a field with the current Maya selection
+- **Advanced** reveals the optional parameters with their default values
+- The first line of the docstring is shown as help text
+
+The same generator works on any function or class:
+
+```python
+from mayaLib.guiLib.base.base_ui import FunctionUI
+from mayaLib.rigLib.utils.control import Control
+
+FunctionUI(Control).show()
+```
+
+### 🐉 Custom Arise node: `Spring_Chain`
+
+`Spring_Chain` is a custom node for the [Arise](https://www.ariserigging.com/) rigging system: a chain that trails behind a single lead control with a cascading spring, made for tails, ropes and dragon or snake bodies. Every joint is pulled towards where it would be if the chain was rigid, so the delay grows towards the tip.
+
+<p align="center">
+  <img src="docs/images/spring_chain_demo.gif" alt="Spring_Chain demo: a tail trailing behind its lead control" width="560">
+</p>
+<p align="center"><em>Only the lead control is animated. The yellow rings are the FK controls on the rigid pose; the tail lags behind them.</em></p>
+
+<p align="center">
+  <img src="docs/images/arise_spring_chain.png" alt="Spring_Chain node in the Arise node editor with its attributes" width="820">
+</p>
+
+The node lives in `mayaLib/ariseLib/io_modules_nodes/Spring_Chain` and its solver is the `springChainSolver` plugin in `mayaLib/plugin/spring_chain_solver.py`. Lag and damping are set in Arise and stay animatable on the lead control, together with a spring weight. Requires Arise, which is a separate third-party product.
+
+### 🔷 Bifrost rigging modules
+
+DevPyLib registers its Bifrost compound libraries through `BIFROST_LIB_CONFIG_FILES`, next to a companion library of modular rig compounds (arm, leg, spine, head, fingers, eyes...). Each module is one Bifrost node; wiring `outputs` to `parents` builds the whole biped.
+
+<p align="center">
+  <img src="docs/images/bifrost_rig_graph.png" alt="Bifrost graph of a biped rig built from modular rig compounds" width="820">
+</p>
+<p align="center"><em>A biped rig as a Bifrost graph. The rig modules shown here come from a companion project; the compounds shipped with DevPyLib are in <code>mayaLib/bifrostLib</code> (tension map, remesh from volume, muscle intersection solver).</em></p>
+
+---
+
+## 🚀 Quick Start
+
+```bash
+git clone https://github.com/Aiacos/DevPyLib.git
+cd DevPyLib
+git submodule update --init --recursive
+install.bat        # Windows
+./install.sh       # Linux / macOS
+```
+
+Start Maya: the **MayaLib** menu appears in the menu bar. Then try it from the Script Editor:
+
+```python
+# 1. Create a rig control with offset group
+from mayaLib.rigLib.utils.control import Control
+ctrl = Control(prefix="hand", shape="circle", scale=2.0)
+
+# 2. Create the standard rig hierarchy for a character
+from mayaLib.rigLib.base.module import Base
+rig = Base(character_name="Hero", scale=1.0)
+
+# 3. Open the auto-generated UI of any function or class
+from mayaLib.guiLib.base.base_ui import FunctionUI
+FunctionUI(Control).show()
+```
+
+Full steps and manual setup are in [Installation](#-installation).
+
 ---
 
 ## 🎯 Features
@@ -158,7 +279,7 @@ Maya command port opened on: 4434
 DevPyLib setup complete!
 ```
 
-The **DevPyLib** menu will appear automatically in Maya's interface! 🎉
+The **MayaLib** menu will appear automatically in Maya's menu bar! 🎉
 
 ---
 
@@ -219,7 +340,7 @@ import mayaLib.guiLib.main_menu as mm
 from mayaLib.rigLib.base.module import Base
 
 # Create base rig structure
-rig = Base(characterName='Character01', scale=1.0)
+rig = Base(character_name='Character01', scale=1.0)
 
 # Structure is created automatically:
 # - Character01_rig_GRP/
@@ -233,10 +354,10 @@ rig = Base(characterName='Character01', scale=1.0)
 ### Example: Fluids
 
 ```python
-from mayaLib.fluidLib.smoke import Smoke
+from mayaLib.fluidLib.smoke import WispySmoke
 
 # Create smoke system
-smoke = Smoke()
+smoke = WispySmoke()
 ```
 
 ### Example: Bifrost + USD
