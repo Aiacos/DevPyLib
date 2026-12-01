@@ -3,541 +3,249 @@
 [![Build Status](https://github.com/Aiacos/DevPyLib/actions/workflows/ci.yml/badge.svg)](https://github.com/Aiacos/DevPyLib/actions/workflows/ci.yml)
 [![Coverage](https://codecov.io/gh/Aiacos/DevPyLib/branch/master/graph/badge.svg)](https://codecov.io/gh/Aiacos/DevPyLib)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
-[![License](https://img.shields.io/github/license/Aiacos/DevPyLib)](https://github.com/Aiacos/DevPyLib/blob/master/LICENSE)
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](https://www.python.org/)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue)](https://www.python.org/)
 
-**DevPyLib** is a comprehensive development library for DCC (Digital Content Creation) applications, with primary support for **Autodesk Maya** and ongoing development for **Houdini** and **Blender**.
+**DevPyLib** is an open-source toolkit for rigging, character FX and pipeline work in DCC applications. It is built around **Autodesk Maya**, with early **Houdini** tools and a **Prism Pipeline** integration.
 
-It provides professional-grade tools for rigging, animation, simulations, shading, modeling, and pipeline management for VFX and animation studios.
+Most rigging and CFX tooling in VFX is proprietary and stays inside the studio that wrote it. DevPyLib is the opposite: a production toolset kept in the open under AGPL-3.0, so freelancers and small studios have a maintained reference they can read, use and extend.
 
----
+## Status
 
-## 🎯 Features
+| Package | DCC | State |
+|---|---|---|
+| `mayaLib` | Maya 2024–2026 | Main library, used in production. About 43k lines of Python. |
+| `houdiniLib` | Houdini | Early. Three HDAs and a few Python utilities. |
+| `prismLib` | Prism Pipeline | Small. Host detection, a pre-export hook, a USD export plugin. |
+| `blenderLib` | Blender | Placeholder package, no tools yet. |
 
-- 🎨 **Advanced Rigging** - Modular system with Ziva VFX and AdonisFX support
-- 💧 **Fluid Simulations** - Smoke, fire, explosion with modular base system
-- 🔷 **Bifrost/USD Integration** - Full support for Bifrost graphs and USD pipeline
-- 🎭 **Animation Tools** - BVH importer and animation utilities
-- 🖼️ **Lookdev & Shading** - HDRI compensation, shader utilities
-- 🛠️ **Modeling Tools** - UV tools, quad patcher, mesh utilities
-- 🚀 **Pipeline Integration** - Naming conventions, workspace management
-- 🖥️ **Automatic GUI** - Introspective system to generate UI from Python functions
-- 🔌 **Plugin System** - Maya C++ API plugins (tension map, mesh collision)
-- 🌍 **Cross-Platform** - Windows, Linux, macOS
-- ⚡ **Lazy Loading** - Fast startup with on-demand module loading (93% faster imports)
+### Roadmap
 
----
+- **Bifrost-based rigging system for Maya.** `bifrostLib` already holds the graph API and the compound library layout (`rigging/`, `simulation/`, `usd/`, `utilities/`); the rigging compounds are the next step.
+- **Houdini tools.** Grow `houdiniLib` beyond the current HDAs with rigging, CFX and pipeline tools.
+- **USD integration for Blender.** Tools to move assets between Maya, Houdini and Blender through USD.
 
-## ⚡ Performance & Lazy Loading
+## What's inside
 
-DevPyLib uses **lazy loading** to minimize Maya startup time. Modules are loaded on-demand when first accessed, not during initial import.
+### mayaLib
 
-### Performance Improvements
+| Module | What it does |
+|---|---|
+| `rigLib` | Modular rigging: `Base`/`Module` scaffolding, `Limb`, `Spine`, `Neck`, `IKChain`, `Face`, and `HumanoidRig` assembly. About 30 utility modules: controls and control shapes, IK/FK switching, foot roll, stretchy IK, space switching, pole vectors, flexiplane, scapula, skinning, deformers, proxy geometry, HumanIK mapping, MetaHuman cleanup, Unreal skeleton conversion. |
+| `rigLib.math` | Vector, matrix, RBF and collision helpers, as node networks and through OpenMaya 2.0. |
+| `rigLib.Ziva` | Ziva VFX helpers: tissues, bones, cloth, attachments, fibers, line of action, mirroring. |
+| `rigLib.cloth` | nCloth setup, including cloth-driven muscle setups. |
+| `rigLib.face` | Curve-based facial rigging: edge detection, curve projection, skin I/O, Qt widgets. |
+| `ariseLib` | Extensions for the Arise rig system: matrix-based IK/FK blending, FK tentacles, and custom nodes (`Hexapod_Leg`, `Spring_Chain`, `Adv_Face`). |
+| `lunaLib` | Bridge to the Luna node-based rigging framework (optional git submodule). |
+| `bifrostLib` | Python API for building Bifrost graphs (nodes, ports, connections, compounds), a USD character stage builder, and compounds: tension map, paint proximity, remesh from volume, muscle intersection solver. |
+| `usdLib` | Helpers to tag Maya groups with USD type, kind and purpose. |
+| `fluidLib` | Maya Fluids presets built on a shared container + emitter base: `WispySmoke`, `ThickSmoke`, `Fire`, `FireSmoke`, `Explosion`. |
+| `modelLib` | Mesh issue detection and fixes, automatic UV layout and transfer, an interactive quad patcher. |
+| `shaderLib` | Builds shaders from texture folders for Arnold, RenderMan and 3Delight, plus USD Preview Surface; shader conversion. |
+| `lookdevLib` | HDRI exposure compensation. |
+| `animationLib` | BVH motion-capture importer. |
+| `pipelineLib` | Naming conventions, workspace and scene-unit management, a path-validating file opener, library installer. |
+| `plugin` | Maya Python API plugins: `tensionMap` (stretch/compression as vertex colours), a mesh collision deformer with bulge, and `springChainSolver`. |
+| `guiLib` | The DevPyLib menu and `FunctionUI`, which builds a Qt panel from any Python function signature. |
 
-- **93.3% faster imports**: `import mayaLib` completes in ~1.3ms (vs. ~18.8ms with eager loading)
-- **Reduced memory footprint**: Only loaded modules consume memory
-- **Deferred heavy imports**: Ziva, AdonisFX, Bifrost load only when needed
+### houdiniLib
 
-### How It Works
+- **HDAs**: Intersection Solver, Otis Muscle Sim, Tension Map (`houdiniLib/HDAs/`).
+- **`node_serializer`**: saves a node network to JSON and rebuilds it, including parameters, expressions, keyframes and connections.
+- **`build_tension_map`**: builds the tension map SOP network from Python.
 
-All modules use Python's `__getattr__` pattern for lazy loading:
+### Other
 
-```python
-import mayaLib  # Fast! Only imports the base package (~1.3ms)
+- **`prismLib`**: hooks and plugins for Prism Pipeline, including a USD export setting that converts units to metres.
+- **`tools/`**: standalone texture tools (gamma and colourspace conversion, channel splitting, format conversion).
 
-# Modules load on first access:
-from mayaLib import rigLib  # Loads rigLib now
-from mayaLib.fluidLib import fire  # Loads fluidLib, then fire
-```
+## Requirements
 
-### Backwards Compatibility
+- **Maya 2024, 2025 or 2026** (Python 3.10 / 3.11)
+- **Git**
+- Python packages: `numpy`, `pymel`, `GitPython` (optional)
 
-**100% backwards compatible** - all existing code works unchanged:
+> **Maya 2026**: PyMEL 1.5.0 from PyPI does not support it. Install [pymel 1.6.0rc2](https://github.com/iamsleepy/pymel/releases/tag/1.6.0rc2) instead.
 
-```python
-# All import patterns work identically
-import mayaLib
-from mayaLib import rigLib
-import mayaLib.rigLib
-from mayaLib.rigLib import base
-from mayaLib.rigLib.utils import control
-```
+Some modules need third-party software that is not included: Ziva VFX, Arise, Bifrost, and the Arnold, RenderMan or 3Delight renderers.
 
-### Behavioral Changes
+## Installation (Maya)
 
-- **First access**: Slightly slower (includes import time)
-- **Subsequent access**: Instant (modules are cached)
-- **Error messages**: Import failures occur on first access, not at startup
+### 1. Clone
 
----
-
-## 📋 Requirements
-
-- **Autodesk Maya** 2022-2026
-- **Python** 3.9+ (included with Maya)
-- **Git** (to clone the repository)
-
-### Python Dependencies
-
-Dependencies are installed automatically on first Maya startup:
-
-```
-numpy
-pymel
-GitPython (optional)
-```
-
-> **Note for Maya 2026**: PyMEL 1.5.0 (PyPI) does not support Maya 2026. Install [pymel 1.6.0rc2](https://github.com/iamsleepy/pymel/releases/tag/1.6.0rc2) from iamsleepy's fork instead.
-
----
-
-## 🚀 Installation
-
-DevPyLib supports **flexible installation** on any operating system without manual configuration.
-
-### 1. Clone the Repository
-
-Clone DevPyLib **anywhere** on your system (the path will be auto-detected):
+The default configuration expects the repository at `Documents/workspace/DevPyLib` (Windows) or `~/workspace/DevPyLib` (Linux, macOS). Any other location works if you change `DEVPYLIB_PATH` in step 3.
 
 ```bash
-# Recommended location
-cd ~/Documents/workspace  # Linux/macOS
-cd %USERPROFILE%\Documents\workspace  # Windows
-
-# Clone repository
 git clone https://github.com/Aiacos/DevPyLib.git
 cd DevPyLib
-
-# Update submodules
-git submodule update --init --recursive
+git submodule update --init --recursive   # Luna and pyfrost, optional
 ```
 
-### 2. Install Configuration Files
-
-Use the included installer scripts to copy `Maya.env` and `userSetup.py` to the correct Maya directories:
-
-#### Windows
+### 2. Run the installer
 
 ```batch
-cd DevPyLib
 install.bat
 ```
 
-#### Linux / macOS
-
 ```bash
-cd DevPyLib
-./install.sh
+./install.sh            # copy files
+./install.sh --symlink  # or symlink userSetup.py, so git pull updates it
 ```
 
-The installer will:
-- Detect installed Maya versions (2024-2026)
-- Copy `Maya.env` to each version's directory (`maya/{version}/Maya.env`)
-- Copy `userSetup.py` to the shared scripts directory (`maya/scripts/userSetup.py`)
-- Ask before overwriting existing files
+For each Maya version it finds, the installer copies `mayaLib/Maya.env` to `maya/<version>/Maya.env`, and `mayaLib/userSetup.py` to `maya/scripts/`. It asks before replacing an existing `userSetup.py`. **It overwrites an existing `Maya.env`**, so back yours up first.
 
-#### Manual Installation
+### 3. Check `Maya.env`
 
-If you prefer to install manually, copy the files yourself:
+`Maya.env` ships with the Windows block active.
 
-| Source | Destination |
-|--------|------------|
-| `mayaLib/Maya.env` | `~/Documents/maya/{version}/Maya.env` |
-| `mayaLib/userSetup.py` | `~/Documents/maya/scripts/userSetup.py` |
+- **Linux / macOS**: comment out the Windows block and uncomment the block for your system.
+- **Custom clone location**: set `DEVPYLIB_PATH` to your path.
 
-### 3. Launch Maya
+| Variable | Purpose |
+|---|---|
+| `DEVPYLIB_PATH` | Repository root. `userSetup.py` reads it at startup. |
+| `PYTHONPATH` | Set to `DEVPYLIB_PATH`. |
+| `BIFROST_LIB_CONFIG_FILES` | Registers the Bifrost compound libraries in `mayaLib/bifrostLib`. |
+| `DEVPYLIB_DISABLE_LUNA` | `1` (default) keeps Luna from loading. Set to `0` to use it. |
 
-On Maya startup, you'll see:
+The file also contains example `MAYA_MODULE_PATH` and `MAYA_PLUG_IN_PATH` lines for unrelated plugins. Remove them or point them at your own.
 
-```
-DevPyLib detected at: /path/to/DevPyLib
-All requirements installed successfully!
-Added /path/to/DevPyLib to sys.path
-Imported mayaLib
-Maya command port opened on: 4434
-DevPyLib setup complete!
-```
+### 4. Launch Maya
 
-The **DevPyLib** menu will appear automatically in Maya's interface! 🎉
+The **DevPyLib** menu appears, with tools grouped by discipline: Modelling, Rigging, Animation, Vfx, Lookdev.
 
----
+At startup `userSetup.py` also does two things you should know about:
 
-## 📁 Project Structure
+- It runs `pip install -r requirements.txt` in the background if a dependency is missing.
+- It opens a Maya **command port on `4434`** for external tools. Remove that block from `userSetup.py` if you don't want it.
+
+## Installation (Houdini)
+
+Add the HDAs and the library to your Houdini environment, in a package file or in `houdini.env` (see `houdiniLib/houdini.env` for a template):
 
 ```
-DevPyLib/
-├── mayaLib/                    # Main Maya library (~28K LOC)
-│   ├── animationLib/          # Animation tools
-│   ├── ariseLib/              # Arise rig system (HumanIK, face rig)
-│   ├── bifrostLib/            # Bifrost graph and USD integration
-│   ├── fluidLib/              # Fluid system (smoke, fire, explosion)
-│   ├── guiLib/                # Automatic GUI system
-│   ├── lookdevLib/            # Lookdev and shading tools
-│   ├── modelLib/              # Modeling utilities
-│   ├── pipelineLib/           # Pipeline and naming conventions
-│   ├── plugin/                # Maya C++ API plugins
-│   ├── rigLib/                # Modular rigging system
-│   │   ├── base/             # Base modules (Limb, Spine, Face, etc.)
-│   │   ├── utils/            # 31+ utility modules
-│   │   ├── Ziva/             # Ziva VFX integration
-│   │   └── AdonisFX/         # AdonisFX integration
-│   ├── shaderLib/            # Shader utilities
-│   ├── usdLib/               # USD export/import
-│   └── utility/              # General utilities
-├── houdiniLib/               # Houdini tools and HDAs
-├── blenderLib/               # Blender tools (in development)
-├── prismLib/                 # Prism Pipeline integration
-├── pyfrost/                  # Bifrost utilities (git submodule)
-├── tools/                    # Standalone tools
-├── wiki/                     # Complete documentation
-│   ├── MayaLib/             # MayaLib documentation
-│   ├── HoudiniLib/          # HoudiniLib documentation
-│   └── BlenderLib/          # BlenderLib documentation
-├── install.bat               # Windows installer (copies Maya.env + userSetup.py)
-├── install.sh                # Linux/macOS installer
-└── requirements.txt          # Python dependencies
+HOUDINI_OTLSCAN_PATH = /path/to/DevPyLib/houdiniLib/HDAs;&
+PYTHONPATH = /path/to/DevPyLib;&
 ```
 
----
+## Usage
 
-## 🎓 Basic Usage
-
-### Automatic GUI System
-
-DevPyLib automatically generates UI for Python functions:
+### Rig scaffolding
 
 ```python
-import mayaLib.guiLib.main_menu as mm
+from mayaLib.rigLib.base.module import Base, Module
 
-# Menu is created automatically
-# All functions with docstrings appear in the menu
+rig = Base(character_name="Hero", scale=1.0)      # top groups and global controls
+arm = Module(prefix="l_arm", base_obj=rig)        # per-module groups under the rig
 ```
 
-### Example: Create Base Rig
+### A UI from any function
 
 ```python
-from mayaLib.rigLib.base.module import Base
+from mayaLib.guiLib.base.base_ui import FunctionUI
+from mayaLib.rigLib.utils.spaces import create_space_switch
 
-# Create base rig structure
-rig = Base(characterName='Character01', scale=1.0)
-
-# Structure is created automatically:
-# - Character01_rig_GRP/
-#   - global_CTRL
-#   - main_CTRL
-#   - model_GRP/
-#   - rig_GRP/
-#   - skeleton_GRP/
+FunctionUI(create_space_switch).show()   # one field per argument, tooltips from the docstring
 ```
 
-### Example: Fluids
+This is how the DevPyLib menu is built: every public function with a docstring becomes a menu entry with its own panel.
 
-```python
-from mayaLib.fluidLib.smoke import Smoke
-
-# Create smoke system
-smoke = Smoke()
-```
-
-### Example: Bifrost + USD
+### Bifrost graph from Python
 
 ```python
 from mayaLib.bifrostLib import bifrost_api
 
-# Create Bifrost graph
-graph = bifrost_api.create_bifrost_graph(name='myGraph')
-
-# Get USD stage
+graph = bifrost_api.create_bifrost_graph(name="myGraph")
 stage = bifrost_api.get_maya_usd_stage()
 ```
 
----
-
-## 🔧 Advanced Configuration
-
-### Environment Variables
-
-The `mayaLib/Maya.env` file configures environment variables per Maya version. Key variables:
-
-| Variable | Purpose |
-|----------|---------|
-| `DEVPYLIB_PATH` | Path to DevPyLib root directory |
-| `PYTHONPATH` | Set to `DEVPYLIB_PATH` for Python imports |
-| `BIFROST_LIB_CONFIG_FILES` | Path to custom Bifrost compound libraries |
-| `DEVPYLIB_DISABLE_LUNA` | Set to `1` to disable Luna loading at startup |
-
-### Disabling Luna
-
-To prevent Luna from loading at startup (recommended if not using Luna):
-
-```env
-# In Maya.env
-DEVPYLIB_DISABLE_LUNA=1
-```
-
-This blocks Luna at all levels: Python import, menu discovery, and UI button.
-
-### Auto-Update from Git
-
-Uncomment in `userSetup.py` to enable automatic git pull on startup:
+### Fluids
 
 ```python
-# userSetup.py - line 98
-git_pull_gitpython(libDir, branch="master")  # Remove comment
+from mayaLib.fluidLib.smoke import WispySmoke
+
+smoke = WispySmoke(fluid_name="chimney", base_res=64, emit_obj="emitter_GEO")
 ```
 
-### Command Port
-
-Maya automatically opens command port `4434` for external connections. To change:
+### Houdini: save and rebuild a network
 
 ```python
-# userSetup.py - line 91
-port = "4434"  # Change port number
+from houdiniLib.utility.node_serializer import serialize_network, deserialize_network
+
+serialize_network("/tmp/network.json", node_path="/obj/geo1")
+deserialize_network("/tmp/network.json", "/obj/geo1_copy")
 ```
 
----
+## Design notes
 
-## 🧪 Testing
+- **Lazy loading.** Every package resolves its submodules on first access through `__getattr__`, so `import mayaLib` stays cheap and Ziva, Bifrost or Luna are only imported when used. `mayaLib/test/benchmark_startup.py` measures it.
+- **PyMEL first.** `pymel.core` is the standard Maya interface; OpenMaya 2.0 is used where speed matters.
+- **Docstrings drive the UI.** Google-style docstrings are required because the menu and tooltips are generated from them.
+- **Cross-platform.** Paths go through `pathlib`; the library runs on Windows, Linux and macOS.
 
-### Verify Installation
+## Development
 
-1. Open Maya
-2. Open Script Editor (Python)
-3. Run:
-
-```python
-import mayaLib
-print(mayaLib.__file__)  # Should show correct path
+```bash
+pip install -e ".[dev]"
+pre-commit install
 ```
 
-### Test Scripts
+- **Lint and format**: Ruff, run by pre-commit on every commit (line length 100).
+- **Types**: basedpyright in basic mode.
+- **Tests**:
 
-Tests are in `mayaLib/test/`:
-
-```python
-# In Maya Script Editor
-execfile('/path/to/DevPyLib/mayaLib/test/MayaLib.py')
+```bash
+pytest -m "unit or not maya"      # tests that don't need a DCC; this is what CI runs
+./scripts/test_with_maya.sh       # the same suite under mayapy
 ```
 
----
-
-## 📚 Documentation
-
-### Wiki
-
-Complete documentation is available in the **[wiki/](wiki/)** folder:
-
-| Section | Description |
-|---------|-------------|
-| [Home](wiki/Home.md) | Overview and navigation |
-| [Architecture](wiki/Architecture.md) | Design patterns and structure |
-| [API Reference](wiki/API-Reference.md) | Quick API reference |
-| [Cross-Platform](wiki/Cross-Platform.md) | Platform compatibility guide |
-| [Contributing](wiki/Contributing.md) | Contribution guidelines |
-
-#### MayaLib Documentation
-| Page | Description |
-|------|-------------|
-| [MayaLib Home](wiki/MayaLib/Home.md) | MayaLib overview |
-| [Getting Started](wiki/MayaLib/Getting-Started.md) | Setup guide |
-| [RigLib](wiki/MayaLib/RigLib.md) | Rigging library |
-| [AnimationLib](wiki/MayaLib/AnimationLib.md) | Animation tools |
-| [FluidLib](wiki/MayaLib/FluidLib.md) | Fluid simulations |
-| [BifrostLib](wiki/MayaLib/BifrostLib.md) | Bifrost/USD integration |
-| [GuiLib](wiki/MayaLib/GuiLib.md) | UI framework |
-
-#### Other DCCs
-- [HoudiniLib](wiki/HoudiniLib/Home.md) - Houdini tools and HDAs
-- [BlenderLib](wiki/BlenderLib/Home.md) - Blender utilities
-
-### Other Documentation
-
-- **CHANGELOG.md** - Version history and changes
-- **CLAUDE.md** - Detailed architecture and patterns for developers
-- **CROSS_PLATFORM_MIGRATION.md** - Cross-platform migration notes
-- **Inline docs** - All functions have complete docstrings
-
-### Online Resources
-
-- **Repository**: https://github.com/Aiacos/DevPyLib
-- **Issues**: https://github.com/Aiacos/DevPyLib/issues
-
----
-
-## 🛠️ Development
-
-### Architecture
-
-DevPyLib uses a layered modular architecture:
-
-- **Base Classes** - Foundations for rigs, fluids, UI (`*/base/`)
-- **Utility Layer** - Reusable orthogonal functions (`*/utils/`)
-- **Specialized Systems** - Domain-specific implementations
-- **GUI Layer** - Automatic UI generation via introspection
-
-See `CLAUDE.md` for complete architecture details.
+CI runs on Python 3.10 and 3.11. Tests that need a live Maya session are in `mayaLib/test/`; see [RUN_IN_MAYA.md](mayaLib/test/RUN_IN_MAYA.md).
 
 ### Contributing
 
-1. Create a branch for changes: `git checkout -b feature/feature-name`
-2. Follow code conventions (see below)
-3. Test on at least 2 platforms (Windows/Linux/macOS)
-4. Create Pull Request
+1. Branch from `master`: `git checkout -b feature/my-change`
+2. Follow the naming suffixes used across the rigs: `_GRP`, `_CTRL`, `_LOC`, `_JNT`
+3. Write a docstring for every public function
+4. Open a pull request
 
-### Code Style
+More in [wiki/Contributing.md](wiki/Contributing.md).
 
-```python
-# Use PyMEL for Maya operations
-import pymel.core as pm
+## Documentation
 
-# Use pathlib for paths
-from pathlib import Path
+| | |
+|---|---|
+| [Wiki home](wiki/Home.md) | Overview and navigation |
+| [Architecture](wiki/Architecture.md) | Design patterns and structure |
+| [API reference](wiki/API-Reference.md) | Quick reference |
+| [Getting started](wiki/MayaLib/Getting-Started.md) | Maya setup guide |
+| [Cross-platform](wiki/Cross-Platform.md) | Platform notes |
 
-# Naming conventions
-_GRP   # For groups
-_CTRL  # For controls
-_LOC   # For locators
-_JNT   # For joints
+Per-module pages: [RigLib](wiki/MayaLib/RigLib.md) · [AriseLib](wiki/MayaLib/AriseLib.md) · [LunaLib](wiki/MayaLib/LunaLib.md) · [BifrostLib](wiki/MayaLib/BifrostLib.md) · [FluidLib](wiki/MayaLib/FluidLib.md) · [ModelLib](wiki/MayaLib/ModelLib.md) · [ShaderLib](wiki/MayaLib/ShaderLib.md) · [AnimationLib](wiki/MayaLib/AnimationLib.md) · [PipelineLib](wiki/MayaLib/PipelineLib.md) · [GuiLib](wiki/MayaLib/GuiLib.md) · [HoudiniLib](wiki/HoudiniLib/Home.md) · [Houdini HDAs](wiki/HoudiniLib/HDAs.md)
 
-# Docstrings for all functions (used by GUI)
-def myFunction(param1, param2=True):
-    """
-    Brief function description.
+Also: [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md) · [scripts/README.md](scripts/README.md)
 
-    Args:
-        param1 (str): Parameter description
-        param2 (bool): Description with default
+## Troubleshooting
 
-    Returns:
-        type: Return description
-    """
-    pass
-```
-
-### Cross-Platform Guidelines
-
-- ✅ Always use `pathlib.Path` for path operations
-- ✅ Use `subprocess.run()` instead of `os.system()`
-- ✅ Use `shutil` instead of shell commands (`rm`, `cp`, etc.)
-- ✅ Test on Windows, Linux, and macOS when possible
-- ❌ Don't use hardcoded paths
-- ❌ Don't use manual path separators (`/` or `\`)
-
-### Branch Protection Rules
-
-To maintain code quality and ensure stable releases, we recommend configuring the following branch protection rules for the `main`/`master` branch:
-
-#### Required Settings
-
-| Rule | Description |
-|------|-------------|
-| **Require status checks before merging** | All CI jobs (lint, test) must pass before a PR can be merged |
-| **Require pull request reviews** | At least 1 reviewer approval required before merging |
-| **Require branches to be up to date** | Branch must be current with base branch before merging |
-
-#### Recommended Settings
-
-| Rule | Description |
-|------|-------------|
-| **Require linear history** | Prevents merge commits, enforces rebase/squash workflow |
-| **Require signed commits** | Ensures commit authenticity (optional) |
-| **Include administrators** | Applies rules to repository admins as well |
-
-#### How to Configure (GitHub)
-
-1. Go to **Settings** → **Branches** in your repository
-2. Under "Branch protection rules", click **Add rule**
-3. Enter `main` (or `master`) as the branch name pattern
-4. Enable the desired protection rules
-5. Click **Create** to save
-
-#### CI Status Checks
-
-The following status checks should be required to pass:
-
-- `lint` - Ruff linting and formatting checks
-- `test (3.9)` - pytest on Python 3.9
-- `test (3.10)` - pytest on Python 3.10
-- `test (3.11)` - pytest on Python 3.11
-
-See `.github/workflows/ci.yml` for the complete CI pipeline configuration.
-
----
-
-## 🔍 Troubleshooting
-
-### Menu Doesn't Appear
+**The menu doesn't appear.** Check the Script Editor at startup. `Warning: DEVPYLIB_PATH not set in Maya.env` means step 3 was skipped. To build the menu by hand:
 
 ```python
-# Check in Script Editor
-import sys
-print('/path/to/DevPyLib' in sys.path)  # Must be True
-
 import mayaLib.guiLib.main_menu as mm
-mm.MainMenu('/path/to/DevPyLib')  # Create menu manually
+mm.MainMenu("/path/to/DevPyLib")
 ```
 
-### Missing Dependencies
+**Missing dependencies.**
 
 ```bash
-# Install manually if needed
 mayapy -m pip install -r /path/to/DevPyLib/requirements.txt
 ```
 
-### GitPython Not Available
+**`GitPython not available`.** Harmless. GitPython is only needed for the optional auto-update on startup.
 
-GitPython is **optional**. If missing, you'll see:
-```
-GitPython not available - git operations disabled
-```
+## License
 
-To install:
-```bash
-mayapy -m pip install GitPython
-```
+[GNU AGPL-3.0](LICENSE)
 
-### Path Not Detected Correctly
+## Author
 
-Verify the symlink:
-
-```bash
-# Linux/macOS
-ls -la ~/maya/scripts/userSetup.py
-
-# Windows (PowerShell)
-Get-Item $env:USERPROFILE\Documents\maya\scripts\userSetup.py | Select-Object Target
-```
-
----
-
-## 📊 Compatibility
-
-| Operating System | Maya Version | Status |
-|------------------|--------------|--------|
-| Windows 10/11    | 2022-2026    | ✅ Tested |
-| Linux (Ubuntu/CentOS/Rocky) | 2022-2026 | ✅ Tested |
-| macOS (Intel)    | 2022-2025    | ✅ Tested |
-| macOS (Apple Silicon) | 2022-2026 | ✅ Tested (Rosetta) |
-
----
-
-## 📝 License
-
-See `LICENSE` file for details.
-
----
-
-## 👤 Author
-
-**Lorenzo Argentieri**
-
----
-
-## 📮 Support
-
-- **Issues**: https://github.com/Aiacos/DevPyLib/issues
-- **Discussions**: https://github.com/Aiacos/DevPyLib/discussions
-
----
-
-**Happy creating with DevPyLib! 🎨✨**
+**Lorenzo Argentieri** — Rigging, CFX and Pipeline TD · [Issues](https://github.com/Aiacos/DevPyLib/issues)
