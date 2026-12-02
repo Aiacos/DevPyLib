@@ -99,7 +99,9 @@ The node lives in `mayaLib/ariseLib/io_modules_nodes/Spring_Chain` and its solve
 <p align="center">
   <img src="docs/images/hexapod_walk_demo.gif" alt="Hexapod walking with a tripod gait: the body moves and sways while the feet stay planted" width="576">
 </p>
-<p align="center"><em>A hexapod built from one body node and six <code>Hexapod_Leg</code> nodes, walking with a tripod gait. Only the body control and the six <code>ik_tip</code> controls are animated.</em></p>
+<p align="center"><em><strong>Hexy</strong>, a hexapod robot rigged with one body node and six <code>Hexapod_Leg</code> nodes, walking with a tripod gait. Only the body control and the six <code>ik_tip</code> controls are animated.</em></p>
+
+The rig is the digital twin of a real robot. In the robotics project behind it, Hexy will be driven by a **PS3 joystick**: the stick input moves the body and feet controls, the rig solves the three servo angles of each leg, and the angles are sent over **ZeroMQ** to a **Raspberry Pi** that drives the **servomotors**. One servo per joint and one axis per servo is exactly what `Hexapod_Leg` models, so the angles on the rig are the angles of the hardware.
 
 How the demo is wired:
 
@@ -111,7 +113,7 @@ How the demo is wired:
   <img src="docs/images/arise_hexapod_graph.png" alt="Arise graph: a body node connected to the Root Input of six Hexapod_Leg nodes" width="820">
 </p>
 
-The node lives in `mayaLib/ariseLib/io_modules_nodes/Hexapod_Leg`. The robot geometry in the clip is a placeholder made of boxes and cylinders parented to the joints. Requires Arise.
+The node lives in `mayaLib/ariseLib/io_modules_nodes/Hexapod_Leg`. Requires Arise.
 
 ### 🔷 Bifrost rigging modules
 
