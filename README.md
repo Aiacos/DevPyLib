@@ -101,7 +101,10 @@ The node lives in `mayaLib/ariseLib/io_modules_nodes/Spring_Chain` and its solve
 </p>
 <p align="center"><em><strong>Hexy</strong>, a hexapod robot rigged with one body node and six <code>Hexapod_Leg</code> nodes, walking with a tripod gait. Only the body control and the six <code>ik_tip</code> controls are animated.</em></p>
 
-The rig is the digital twin of a real robot. In the robotics project behind it, Hexy will be driven by a **PS3 joystick**: the stick input moves the body and feet controls, the rig solves the three servo angles of each leg, and the angles are sent over **ZeroMQ** to a **Raspberry Pi** that drives the **servomotors**. One servo per joint and one axis per servo is exactly what `Hexapod_Leg` models, so the angles on the rig are the angles of the hardware.
+The rig is the digital twin of a real robot. In the robotics project behind it, Hexy will be driven by a **PS3 joystick**, with a **Raspberry Pi** driving the **servomotors** and **ZeroMQ** carrying the messages. One servo per joint and one axis per servo is exactly what `Hexapod_Leg` models, so the angles on the rig are the angles of the hardware. The link is planned to work in both directions:
+
+- **Maya drives the robot**: the Maya rig will be able to pilot the real robot. Pose or animate the body and feet controls, and the solved servo angles are sent to the hardware.
+- **The robot drives Maya**: the sensor data will be able to pilot the rig instead. During the test phase a new gait or controller can be tried on the virtual robot first, so mistakes show up in the viewport and do not break the real one.
 
 How the demo is wired:
 
