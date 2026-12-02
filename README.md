@@ -92,6 +92,27 @@ FunctionUI(Control).show()
 
 The node lives in `mayaLib/ariseLib/io_modules_nodes/Spring_Chain` and its solver is the `springChainSolver` plugin in `mayaLib/plugin/spring_chain_solver.py`. Lag and damping are set in Arise and stay animatable on the lead control, together with a spring weight. Requires Arise, which is a separate third-party product.
 
+### 🕷️ Custom Arise node: `Hexapod_Leg`
+
+`Hexapod_Leg` is a 3 DOF robotic leg for hexapods and other multi-legged robots: **coxa** (yaw), **femur** (pitch) and **tibia** (pitch), with IK/FK. Every servo rotates on one axis only, so the IK/FK switch is a plain blend of three angles: exact and flip-free. In IK the knee always stays in the vertical plane of the coxa, like on a real servo leg, and optional servo limits clamp each joint to its range.
+
+<p align="center">
+  <img src="docs/images/hexapod_walk_demo.gif" alt="Hexapod walking with a tripod gait: the body moves and sways while the feet stay planted" width="576">
+</p>
+<p align="center"><em>A hexapod built from one body node and six <code>Hexapod_Leg</code> nodes, walking with a tripod gait. Only the body control and the six <code>ik_tip</code> controls are animated.</em></p>
+
+How the demo is wired:
+
+- **Body**: one control drives the chassis. The `Root Input` of each leg is connected to it, so the six coxa mounts follow the body.
+- **Legs**: each `ik_tip` control lives in world space, so a foot stays planted on the ground while the body travels, sways and rolls above it. The three servo angles are solved for you.
+- **Gait**: the legs move in two groups of three (front and back on one side with the middle on the other), half a cycle apart.
+
+<p align="center">
+  <img src="docs/images/arise_hexapod_graph.png" alt="Arise graph: a body node connected to the Root Input of six Hexapod_Leg nodes" width="820">
+</p>
+
+The node lives in `mayaLib/ariseLib/io_modules_nodes/Hexapod_Leg`. The robot geometry in the clip is a placeholder made of boxes and cylinders parented to the joints. Requires Arise.
+
 ### 🔷 Bifrost rigging modules
 
 DevPyLib registers its Bifrost compound libraries through `BIFROST_LIB_CONFIG_FILES`, next to a companion library of modular rig compounds (arm, leg, spine, head, fingers, eyes...). Each module is one Bifrost node; wiring `outputs` to `parents` builds the whole biped.
